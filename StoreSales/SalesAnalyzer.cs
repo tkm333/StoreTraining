@@ -23,6 +23,13 @@ public static class SalesAnalyzer
         _             => s.CustomerCount,
     };
 
+    private static int GetItemCount(DailySales s, Gender? gender) => gender switch
+    {
+        Gender.Male   => s.MaleItemCount,
+        Gender.Female => s.FemaleItemCount,
+        _             => s.ItemCount,
+    };
+
     /// <summary>
     /// 性別ラベルを返す（表示用）
     /// </summary>
@@ -53,6 +60,28 @@ public static class SalesAnalyzer
                 g => g.Key,
                 st => st.StoreId,
                 (g, st) => (st.StoreName, Total: g.Sum(s => GetRevenue(s, gender))));
+    }
+
+    /// <summary>
+    /// 全店舗の客数合計を返す
+    /// </summary>
+    public static int GetTotalCustomerCount(List<DailySales> sales, Gender? gender = null)
+    {
+        return sales.Sum(s => GetCustomerCount(s, gender));
+    }
+
+    /// <summary>
+    /// 店舗別の客数合計を返す
+    /// </summary>
+    public static IEnumerable<(string StoreName, int Total)> GetCustomerCountByStore(
+        List<DailySales> sales, List<Store> stores, Gender? gender = null)
+    {
+        return sales
+            .GroupBy(s => s.StoreId)
+            .Join(stores,
+                g => g.Key,
+                st => st.StoreId,
+                (g, st) => (st.StoreName, Total: g.Sum(s => GetCustomerCount(s, gender))));
     }
 
     /// <summary>
@@ -133,6 +162,47 @@ public static class SalesAnalyzer
             .GroupBy(s => s.Date)
             .Select(g => (Date: g.Key, Total: g.Sum(s => GetRevenue(s, gender))))
             .OrderBy(x => x.Date);
+    }
+
+    /// <summary>
+    /// 全店舗の購入数合計を返す
+    /// </summary>
+    public static int GetTotalItemCount(List<DailySales> sales, Gender? gender = null)
+    {
+        return sales.Sum(s => GetItemCount(s, gender));
+    }
+
+    /// <summary>
+    /// 店舗別の購入数合計を返す
+    /// </summary>
+    public static IEnumerable<(string StoreName, int Total)> GetItemCountByStore(
+        List<DailySales> sales, List<Store> stores, Gender? gender = null)
+    {
+        return sales
+            .GroupBy(s => s.StoreId)
+            .Join(stores,
+                g => g.Key,
+                st => st.StoreId,
+                (g, st) => (st.StoreName, Total: g.Sum(s => GetItemCount(s, gender))));
+    }
+
+    /// <summary>
+    /// 店舗別の平均購入点数（1人あたり）を返す
+    /// </summary>
+    public static IEnumerable<(string StoreName, double AvgItemsPerCustomer)> GetAvgItemsPerCustomerByStore(
+        List<DailySales> sales, List<Store> stores, Gender? gender = null)
+    {
+        return sales
+            .GroupBy(s => s.StoreId)
+            .Select(g => new
+            {
+                StoreId = g.Key,
+                AvgItems = (double)g.Sum(s => GetItemCount(s, gender)) / g.Sum(s => GetCustomerCount(s, gender))
+            })
+            .Join(stores,
+                x => x.StoreId,
+                st => st.StoreId,
+                (x, st) => (st.StoreName, AvgItemsPerCustomer: x.AvgItems));
     }
 
     /// <summary>
