@@ -36,7 +36,7 @@ public static class SampleData
     }
 
     /// <summary>
-    /// 各店舗×直近7日分（合計35件）の売上データを返す
+    /// 各店舗×直近7日分（合計35件）の売上データを返す（男女別内訳付き）
     /// </summary>
     public static List<DailySales> CreateDailySales()
     {
@@ -70,24 +70,54 @@ public static class SampleData
             { 5, (150_000, 350_000,  120, 280) },  // 博多店（小型）
         };
 
+        // 店舗ごとの女性客比率（店舗の立地・客層で異なる）
+        var femaleRatio = new Dictionary<int, double>
+        {
+            { 1, 0.55 },  // 新宿店：やや女性が多い
+            { 2, 0.50 },  // 横浜店：均等
+            { 3, 0.60 },  // 梅田店：女性が多い
+            { 4, 0.65 },  // なんば店：女性がかなり多い
+            { 5, 0.40 },  // 博多店：男性が多い
+        };
+
         foreach (var store in stores)
         {
             var scale = storeScale[store.StoreId];
+            var fRatio = femaleRatio[store.StoreId];
 
             for (int i = 0; i < 7; i++)
             {
-                int customerCount = random.Next(scale.minCustomers, scale.maxCustomers + 1);
-                int revenue = random.Next(scale.minRevenue, scale.maxRevenue + 1);
-                // 客数に対して平均1.5〜3点の購入と仮定
-                int itemCount = (int)(customerCount * (1.5 + random.NextDouble() * 1.5));
+                // 合計の客数・売上をまず決める
+                int totalCustomers = random.Next(scale.minCustomers, scale.maxCustomers + 1);
+                int totalRevenue = random.Next(scale.minRevenue, scale.maxRevenue + 1);
+
+                // 女性比率に ±5% のランダムなブレを加える
+                double actualFemaleRatio = fRatio + (random.NextDouble() * 0.10 - 0.05);
+                actualFemaleRatio = Math.Clamp(actualFemaleRatio, 0.2, 0.8);
+
+                // 客数を男女に分割
+                int femaleCustomers = (int)(totalCustomers * actualFemaleRatio);
+                int maleCustomers = totalCustomers - femaleCustomers;
+
+                // 売上を男女に分割（女性の客単価がやや高い想定: 女性比率 + 5%）
+                double femaleRevenueRatio = actualFemaleRatio + 0.05;
+                int femaleRevenue = (int)(totalRevenue * femaleRevenueRatio);
+                int maleRevenue = totalRevenue - femaleRevenue;
+
+                // 購入点数（客数 × 平均1.5〜3点）
+                int maleItems = (int)(maleCustomers * (1.5 + random.NextDouble() * 1.5));
+                int femaleItems = (int)(femaleCustomers * (1.5 + random.NextDouble() * 1.5));
 
                 sales.Add(new DailySales
                 {
-                    Date          = today.AddDays(-6 + i), // 6日前〜今日
-                    StoreId       = store.StoreId,
-                    Revenue       = revenue,
-                    CustomerCount = customerCount,
-                    ItemCount     = itemCount,
+                    Date               = today.AddDays(-6 + i),
+                    StoreId            = store.StoreId,
+                    MaleRevenue        = maleRevenue,
+                    MaleCustomerCount  = maleCustomers,
+                    MaleItemCount      = maleItems,
+                    FemaleRevenue      = femaleRevenue,
+                    FemaleCustomerCount = femaleCustomers,
+                    FemaleItemCount    = femaleItems,
                 });
             }
         }
