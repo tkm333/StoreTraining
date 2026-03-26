@@ -1,0 +1,14 @@
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\bin\Debug\net8.0\StoreSales.exe
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\bin\Debug\net8.0\StoreSales.deps.json
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\bin\Debug\net8.0\StoreSales.runtimeconfig.json
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\bin\Debug\net8.0\StoreSales.dll
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\bin\Debug\net8.0\StoreSales.pdb
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.AssemblyInfoInputs.cache
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.AssemblyInfo.cs
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.csproj.CoreCompileInputs.cache
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.dll
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\refint\StoreSales.dll
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.pdb
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\StoreSales.genruntimeconfig.cache
+C:\Users\kawab\Desktop\作業フォルダ\PracticeC#\StoreTraining\StoreSales\obj\Debug\net8.0\ref\StoreSales.dll
