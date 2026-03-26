@@ -118,3 +118,110 @@ var topStoreName = stores.First(st => st.StoreId == topSale.StoreId).StoreName;
 
 Console.WriteLine("4. 売上が最も高かった日:");
 Console.WriteLine($"   {topSale.Date:yyyy/MM/dd} {topStoreName}: {topSale.Revenue:#,0} 円");
+
+Console.WriteLine();
+
+// ─────────────────────────────────────────────
+// 5. 直近3日間だけに絞った店舗別売上合計
+// ─────────────────────────────────────────────
+// Where:    条件に合う要素だけを抽出する（ここでは直近3日間の売上のみ）
+// GroupBy:  StoreId ごとにグループ化し、店舗単位でまとめる
+// Join:     stores と結合して店舗名を取得する
+// Sum:      グループ内の Revenue を合計する
+var threeDaysAgo = DateTime.Today.AddDays(-2);
+
+var recentSalesByStore = sales
+    .Where(s => s.Date >= threeDaysAgo)
+    .GroupBy(s => s.StoreId)
+    .Join(stores,
+        g => g.Key,
+        st => st.StoreId,
+        (g, st) => new { st.StoreName, Total = g.Sum(s => s.Revenue) });
+
+Console.WriteLine("5. 直近3日間の店舗別売上合計:");
+foreach (var item in recentSalesByStore)
+{
+    Console.WriteLine($"   {item.StoreName}: {item.Total:#,0} 円");
+}
+
+Console.WriteLine();
+
+// ─────────────────────────────────────────────
+// 6. 客単価（Revenue ÷ CustomerCount）が最も高い店舗トップ3
+// ─────────────────────────────────────────────
+// GroupBy:          StoreId ごとにグループ化する
+// Sum:             グループ内の Revenue / CustomerCount をそれぞれ合計する
+// Select:          合計値から客単価を算出し、新しい匿名型に射影する
+// Join:            stores と結合して店舗名を取得する
+// OrderByDescending: 客単価の降順に並べる
+// Take:            先頭3件（トップ3）だけを取り出す
+var topUnitPrice = sales
+    .GroupBy(s => s.StoreId)
+    .Select(g => new
+    {
+        StoreId = g.Key,
+        UnitPrice = g.Sum(s => s.Revenue) / g.Sum(s => s.CustomerCount)
+    })
+    .Join(stores,
+        x => x.StoreId,
+        st => st.StoreId,
+        (x, st) => new { st.StoreName, x.UnitPrice })
+    .OrderByDescending(x => x.UnitPrice)
+    .Take(3);
+
+Console.WriteLine("6. 客単価トップ3:");
+foreach (var item in topUnitPrice)
+{
+    Console.WriteLine($"   {item.StoreName}: {item.UnitPrice:#,0} 円/人");
+}
+
+Console.WriteLine();
+
+// ─────────────────────────────────────────────
+// 7. 日別の全店舗合計売上（日付昇順）
+// ─────────────────────────────────────────────
+// GroupBy:  Date ごとにグループ化し、日単位でまとめる
+// Select:   各グループから日付と合計売上を射影する
+// OrderBy:  Date の昇順（古い順→新しい順）に並べ替える
+// Sum:      グループ内の Revenue を合計する
+var dailyTotal = sales
+    .GroupBy(s => s.Date)
+    .Select(g => new { Date = g.Key, Total = g.Sum(s => s.Revenue) })
+    .OrderBy(x => x.Date);
+
+Console.WriteLine("7. 日別の全店舗合計売上:");
+foreach (var item in dailyTotal)
+{
+    Console.WriteLine($"   {item.Date:yyyy/MM/dd}: {item.Total:#,0} 円");
+}
+
+Console.WriteLine();
+
+// ─────────────────────────────────────────────
+// 8. 売上が全店舗平均を下回った日がある店舗の一覧
+// ─────────────────────────────────────────────
+// GroupBy:  Date ごとにグループ化し、日別の全店舗平均売上を求める
+// Average:  各日のグループ内で Revenue の平均を算出する
+// ToDictionary: 日付→平均売上のディクショナリに変換し、高速に参照できるようにする
+// Where:    各売上レコードが「その日の全店舗平均」を下回るかを判定する
+// Select:   条件を満たした売上から StoreId を射影する
+// Distinct: 重複する StoreId を除去して一意にする
+// Join:     stores と結合して店舗名を取得する
+var dailyAvg = sales
+    .GroupBy(s => s.Date)
+    .ToDictionary(g => g.Key, g => g.Average(s => s.Revenue));
+
+var belowAvgStores = sales
+    .Where(s => s.Revenue < dailyAvg[s.Date])
+    .Select(s => s.StoreId)
+    .Distinct()
+    .Join(stores,
+        id => id,
+        st => st.StoreId,
+        (id, st) => st.StoreName);
+
+Console.WriteLine("8. 売上が全店舗平均を下回った日がある店舗:");
+foreach (var name in belowAvgStores)
+{
+    Console.WriteLine($"   {name}");
+}
